@@ -545,7 +545,7 @@ class SecurityAuditServiceUnitTests(unittest.TestCase):
         self.assertIsNone(findings[0]["jiraCreateUrl"])
         self.assertIsNone(findings[1]["jiraCreateUrl"])
 
-    def test_attach_jira_cards_finds_existing_card_by_package(self) -> None:
+    def test_attach_jira_cards_does_not_search_historical_cards_by_package(self) -> None:
         findings = [
             {
                 "layer": "Trivy Scan",
@@ -594,10 +594,10 @@ class SecurityAuditServiceUnitTests(unittest.TestCase):
 
             security_audit._attach_jira_cards(findings)  # noqa: SLF001
 
-        self.assertEqual(findings[0]["jiraCard"]["issueKey"], "SEC-471")
-        self.assertIsNone(findings[0]["jiraCreateUrl"])
+        self.assertIsNone(findings[0]["jiraCard"])
+        self.assertIn("CreateIssueDetails!init.jspa", findings[0]["jiraCreateUrl"])
         self.assertTrue(any("CVE-2026-47167" in jql for jql in jira_queries))
-        self.assertTrue(any("oracle/libpng" in jql for jql in jira_queries))
+        self.assertFalse(any("oracle/libpng" in jql for jql in jira_queries))
 
     def test_returns_pipeline_layers_and_findings(self) -> None:
         runtime = JenkinsRuntimeConfig(
